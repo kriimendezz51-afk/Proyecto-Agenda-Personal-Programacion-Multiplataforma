@@ -34,3 +34,15 @@ class Contacto():
         query = "delete from contactos where idcontactos = %s"
         valores = (idcontacto,)
         return self.db.ejecutar(query, valores)
+
+    def contar_notas(self, idcontacto):
+        query = "select count(*) from notas where idcontactos = %s"
+        valores = (idcontacto,)
+        resultado = self.db.consultar(query, valores)
+        return resultado[0][0]
+
+    def contar_telefonos(self, idcontacto):
+        query = "select count(*) from telefonos where idcontactos = %s"
+        valores = (idcontacto,)
+        resultado = self.db.consultar(query, valores)
+        return resultado[0][0]
