@@ -1,5 +1,7 @@
 import tkinter as tk
+from tkinter import messagebox
 import ttkbootstrap as ttk
+from mysql.connector import Error
 from modelos.contacto import Contacto
 import estilo
 
@@ -32,10 +34,10 @@ class FrameContactos(ttk.Frame):
         self.cmbGrupo = ttk.Combobox(self, state="readonly", width=30, font=estilo.FUENTE_ETIQUETA)
         self.cmbGrupo.place(x=360, y=105)
 
-        ttk.Button(self, text="Ingresar", bootstyle=estilo.BOOTSTYLE_INGRESAR).place(x=30, y=150)
-        ttk.Button(self, text="Modificar", bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=150)
-        ttk.Button(self, text="Eliminar", bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=150)
-        ttk.Button(self, text="Limpiar", bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=150)
+        ttk.Button(self, text="Ingresar", command=self.insertar, bootstyle=estilo.BOOTSTYLE_INGRESAR).place(x=30, y=150)
+        ttk.Button(self, text="Modificar", command=self.modificar, bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=150)
+        ttk.Button(self, text="Eliminar", command=self.eliminar, bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=150)
+        ttk.Button(self, text="Limpiar", command=self.limpiar, bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=150)
 
         self.tabla = ttk.Treeview(
             self,
@@ -96,3 +98,137 @@ class FrameContactos(ttk.Frame):
         self.txtDireccion.delete(0, tk.END)
         self.txtDireccion.insert(0, valores[3])
         self.cmbGrupo.set(valores[4]) 
+
+    def limpiar(self):
+        self.txtNombre.delete(0, tk.END)
+        self.txtCorreo.delete(0, tk.END)
+        self.txtDireccion.delete(0, tk.END)
+        self.cmbGrupo.set("")
+        self.id_contacto = 0
+
+    def validar(self):
+        nombre = self.txtNombre.get().strip()
+        correo = self.txtCorreo.get().strip()
+        direccion = self.txtDireccion.get().strip()
+        grupo = self.cmbGrupo.get()
+
+        if not nombre or not correo or not direccion or not grupo:
+            messagebox.showerror(message="No puede dejar ningún campo en blanco")
+            return None
+
+        if len(nombre) > 55:
+            messagebox.showerror(message="El nombre no puede tener más de 55 caracteres")
+            return None
+
+        if len(correo) > 125:
+            messagebox.showerror(message="El correo no puede tener más de 125 caracteres")
+            return None
+
+        if len(direccion) > 45:
+            messagebox.showerror(message="La dirección no puede tener más de 45 caracteres")
+            return None
+
+        if "@" not in correo or "." not in correo:
+            messagebox.showerror(message="El correo no tiene un formato válido")
+            return None
+
+        return nombre, correo, direccion, self.grupos[grupo]
+
+    def insertar(self):
+        datos = self.validar()
+
+        if datos is None:
+            return
+
+        nombre, correo, direccion, idgrupo = datos
+
+        try:
+            if self.contacto.existe_correo(correo):
+                messagebox.showerror(message="Ya existe un contacto con ese correo")
+                return
+
+            filas = self.contacto.insertar(nombre, correo, direccion, idgrupo)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Contacto ingresado exitosamente")
+        else:
+            messagebox.showerror(message="Problemas al ingresar")
+
+        self.limpiar()
+        self.cargarDatos()
+
+        def modificar(self):
+            if self.id_contacto == 0:
+                messagebox.showerror(message="Debe seleccionar un contacto de la tabla para modificar")
+                return
+
+        datos = self.validar()
+
+        if datos is None:
+            return
+
+        nombre, correo, direccion, idgrupo = datos
+
+        try:
+            if self.contacto.existe_correo(correo, self.id_contacto):
+                messagebox.showerror(message="Ya existe otro contacto con ese correo")
+                return
+
+            filas = self.contacto.actualizar(self.id_contacto, nombre, correo, direccion, idgrupo)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Contacto modificado exitosamente")
+        else:
+            messagebox.showinfo(message="No se realizaron cambios en el contacto")
+
+        self.limpiar()
+        self.cargarDatos()
+
+        def eliminar(self):
+            if self.id_contacto == 0:
+             messagebox.showerror(message="Debe seleccionar un contacto de la tabla para eliminar")
+             return
+
+        nombre = self.txtNombre.get().strip()
+
+        try:
+            total_notas = self.contacto.contar_notas(self.id_contacto)
+            total_telefonos = self.contacto.contar_telefonos(self.id_contacto)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if total_notas > 0:
+            messagebox.showwarning(
+                title="No se puede eliminar",
+                message=f"El contacto '{nombre}' tiene {total_notas} nota(s) asociada(s). Elimine primero sus notas."
+            )
+            return
+
+        mensaje = f"¿Desea eliminar el contacto '{nombre}'?"
+        if total_telefonos > 0:
+            mensaje += f"\n\nAviso: este contacto tiene {total_telefonos} teléfono(s) asociado(s) que también se eliminarán."
+
+        confirmar = messagebox.askyesno(title="Confirmar eliminación", message=mensaje)
+        if not confirmar:
+            return
+
+        try:
+            filas = self.contacto.eliminar(self.id_contacto)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Contacto eliminado exitosamente")
+        else:
+            messagebox.showerror(message="Problemas al eliminar")
+
+        self.limpiar()
+        self.cargarDatos()
