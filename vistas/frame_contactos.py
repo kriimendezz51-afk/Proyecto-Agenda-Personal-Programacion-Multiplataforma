@@ -160,10 +160,10 @@ class FrameContactos(ttk.Frame):
         self.limpiar()
         self.cargarDatos()
 
-        def modificar(self):
-            if self.id_contacto == 0:
-                messagebox.showerror(message="Debe seleccionar un contacto de la tabla para modificar")
-                return
+    def modificar(self):
+        if self.id_contacto == 0:
+            messagebox.showerror(message="Debe seleccionar un contacto de la tabla para modificar")
+            return
 
         datos = self.validar()
 
@@ -190,10 +190,10 @@ class FrameContactos(ttk.Frame):
         self.limpiar()
         self.cargarDatos()
 
-        def eliminar(self):
-            if self.id_contacto == 0:
-             messagebox.showerror(message="Debe seleccionar un contacto de la tabla para eliminar")
-             return
+    def eliminar(self):
+        if self.id_contacto == 0:
+            messagebox.showerror(message="Debe seleccionar un contacto de la tabla para eliminar")
+            return
 
         nombre = self.txtNombre.get().strip()
 
