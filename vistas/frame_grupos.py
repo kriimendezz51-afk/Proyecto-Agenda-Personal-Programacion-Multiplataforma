@@ -48,9 +48,6 @@ class FrameGrupos(ttk.Frame):
         for dato in datos:
             self.tabla.insert("", "end", values=dato)
 
-    def refrescar(self):
-        self.cargarDatos()
-
     def seleccionarFila(self):
         seleccion = self.tabla.selection()
 

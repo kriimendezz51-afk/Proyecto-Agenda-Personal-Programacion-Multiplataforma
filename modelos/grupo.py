@@ -27,3 +27,9 @@ class Grupo():
         query = "delete from grupos where idgrupos = %s"
         valores = (idgrupo,)
         return self.db.ejecutar(query, valores)
+
+    def contar_contactos(self, idgrupo):
+        query = "select count(*) from contactos where idgrupos = %s"
+        valores = (idgrupo,)
+        resultado = self.db.consultar(query, valores)
+        return resultado[0][0]
