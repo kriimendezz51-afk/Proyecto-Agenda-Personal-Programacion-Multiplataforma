@@ -1,8 +1,9 @@
 import tkinter as tk
+from tkinter import messagebox
 import ttkbootstrap as ttk
+from mysql.connector import Error
 from modelos.grupo import Grupo
 import estilo
-
 
 class FrameGrupos(ttk.Frame):
 
@@ -16,10 +17,10 @@ class FrameGrupos(ttk.Frame):
         self.txtNombre = ttk.Entry(self, width=30, font=estilo.FUENTE_ETIQUETA)
         self.txtNombre.place(x=30, y=40)
 
-        ttk.Button(self, text="Ingresar", bootstyle=estilo.BOOTSTYLE_INGRESAR).place(x=30, y=90)
-        ttk.Button(self, text="Modificar", bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=90)
+        ttk.Button(self, text="Ingresar", command=self.insertar, bootstyle=estilo.BOOTSTYLE_INGRESAR).place(x=30, y=90)
+        ttk.Button(self, text="Modificar", command=self.modificar, bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=90)
         ttk.Button(self, text="Eliminar", bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=90)
-        ttk.Button(self, text="Limpiar", bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=90)
+        ttk.Button(self, text="Limpiar", command=self.limpiar, bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=90)
 
         self.tabla = ttk.Treeview(
             self,
@@ -48,9 +49,6 @@ class FrameGrupos(ttk.Frame):
         for dato in datos:
             self.tabla.insert("", "end", values=dato)
 
-    def refrescar(self):
-        self.cargarDatos()
-
     def seleccionarFila(self):
         seleccion = self.tabla.selection()
 
@@ -62,3 +60,72 @@ class FrameGrupos(ttk.Frame):
         self.id_grupo = int(valores[0])
         self.txtNombre.delete(0, tk.END)
         self.txtNombre.insert(0, valores[1])
+
+    def limpiar(self):
+        self.txtNombre.delete(0, tk.END)
+        self.id_grupo = 0
+
+    def validar(self):
+        nombre = self.txtNombre.get().strip()
+
+        if not nombre:
+            messagebox.showerror(message="No puede dejar el nombre en blanco")
+            return None
+
+        if len(nombre) > 65:
+            messagebox.showerror(message="El nombre no puede tener más de 65 caracteres")
+            return None
+
+        return nombre
+
+    def insertar(self):
+        nombre = self.validar()
+
+        if nombre is None:
+            return
+
+        try:
+            if self.grupo.existe_nombre(nombre):
+                messagebox.showerror(message="Ya existe un grupo con ese nombre")
+                return
+
+            filas = self.grupo.insertar(nombre)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Grupo ingresado exitosamente")
+        else:
+            messagebox.showerror(message="Problemas al ingresar")
+
+        self.limpiar()
+        self.cargarDatos()
+
+    def modificar(self):
+        if self.id_grupo == 0:
+            messagebox.showerror(message="Debe seleccionar un grupo de la tabla para modificar")
+            return
+
+        nombre = self.validar()
+
+        if nombre is None:
+            return
+
+        try:
+            if self.grupo.existe_nombre(nombre, self.id_grupo):
+                messagebox.showerror(message="Ya existe otro grupo con ese nombre")
+                return
+
+            filas = self.grupo.actualizar(self.id_grupo, nombre)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Grupo modificado exitosamente")
+        else:
+            messagebox.showinfo(message="No se realizaron cambios en el grupo")
+
+        self.limpiar()
+        self.cargarDatos()
