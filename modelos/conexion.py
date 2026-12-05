@@ -19,6 +19,7 @@ class Conexion:
             print("Error de conexion:", e)
 
     def consultar(self, sql, valores=()):
+        self.conexion.ping(reconnect=True)
         cursor = self.conexion.cursor()
         cursor.execute(sql, valores)
         filas = cursor.fetchall()
@@ -27,6 +28,7 @@ class Conexion:
         return filas
 
     def ejecutar(self, sql, valores=()):
+        self.conexion.ping(reconnect=True)
         cursor = self.conexion.cursor()
         cursor.execute(sql, valores)
         self.conexion.commit()
