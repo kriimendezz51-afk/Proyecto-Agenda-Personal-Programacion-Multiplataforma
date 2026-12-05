@@ -38,7 +38,7 @@ class FrameContactos(ttk.Frame):
         ttk.Button(self, text="Modificar", command=self.modificar, bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=150)
         ttk.Button(self, text="Eliminar", command=self.eliminar, bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=150)
         ttk.Button(self, text="Limpiar", command=self.limpiar, bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=150)
-        ttk.Button(self, text="Buscar", bootstyle=estilo.BOOTSTYLE_BUSCAR).place(x=510, y=150)
+        ttk.Button(self, text="Buscar", command=self.buscar, bootstyle=estilo.BOOTSTYLE_BUSCAR).place(x=510, y=150)
 
         self.tabla = ttk.Treeview(
             self,
@@ -127,6 +127,9 @@ class FrameContactos(ttk.Frame):
         self.txtDireccion.delete(0, tk.END)
         self.cmbGrupo.set("")
         self.id_contacto = 0
+
+        for fila in self.tablaBusqueda.get_children():
+            self.tablaBusqueda.delete(fila)
 
     def validar(self):
         nombre = self.txtNombre.get().strip()
@@ -254,3 +257,32 @@ class FrameContactos(ttk.Frame):
 
         self.limpiar()
         self.cargarDatos()
+
+    def buscar(self):
+        nombre = self.txtNombre.get().strip()
+        grupo = self.cmbGrupo.get()
+
+        if not nombre and not grupo:
+            messagebox.showerror(message="Escriba un nombre o elija un grupo para buscar")
+            return
+
+        if grupo:
+            idgrupo = self.grupos[grupo]
+        else:
+            idgrupo = 0
+
+        try:
+            datos = self.contacto.buscar(nombre, idgrupo)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        for fila in self.tablaBusqueda.get_children():
+            self.tablaBusqueda.delete(fila)
+
+        if not datos:
+            messagebox.showinfo(message="No se encontraron contactos con esos datos")
+            return
+
+        for dato in datos:
+            self.tablaBusqueda.insert("", "end", values=dato)
