@@ -19,7 +19,7 @@ class FrameGrupos(ttk.Frame):
 
         ttk.Button(self, text="Ingresar", command=self.insertar, bootstyle=estilo.BOOTSTYLE_INGRESAR).place(x=30, y=90)
         ttk.Button(self, text="Modificar", command=self.modificar, bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=90)
-        ttk.Button(self, text="Eliminar", bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=90)
+        ttk.Button(self, text="Eliminar", command=self.eliminar, bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=90)
         ttk.Button(self, text="Limpiar", command=self.limpiar, bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=90)
 
         self.tabla = ttk.Treeview(
@@ -126,6 +126,44 @@ class FrameGrupos(ttk.Frame):
             messagebox.showinfo(message="Grupo modificado exitosamente")
         else:
             messagebox.showinfo(message="No se realizaron cambios en el grupo")
+
+        self.limpiar()
+        self.cargarDatos()
+
+    def eliminar(self):
+        if self.id_grupo == 0:
+            messagebox.showerror(message="Debe seleccionar un grupo de la tabla para eliminar")
+            return
+
+        nombre = self.txtNombre.get().strip()
+
+        try:
+            total_contactos = self.grupo.contar_contactos(self.id_grupo)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if total_contactos > 0:
+            messagebox.showwarning(
+                title="No se puede eliminar",
+                message=f"El grupo '{nombre}' tiene {total_contactos} contacto(s) asociado(s). Cambie o elimine primero esos contactos."
+            )
+            return
+
+        confirmar = messagebox.askyesno(title="Confirmar eliminación", message=f"¿Desea eliminar el grupo '{nombre}'?")
+        if not confirmar:
+            return
+
+        try:
+            filas = self.grupo.eliminar(self.id_grupo)
+        except Error as e:
+            messagebox.showerror(message=f"Error de base de datos: {e}")
+            return
+
+        if filas > 0:
+            messagebox.showinfo(message="Grupo eliminado exitosamente")
+        else:
+            messagebox.showerror(message="Problemas al eliminar")
 
         self.limpiar()
         self.cargarDatos()
