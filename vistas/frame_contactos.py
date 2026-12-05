@@ -38,12 +38,13 @@ class FrameContactos(ttk.Frame):
         ttk.Button(self, text="Modificar", command=self.modificar, bootstyle=estilo.BOOTSTYLE_MODIFICAR).place(x=150, y=150)
         ttk.Button(self, text="Eliminar", command=self.eliminar, bootstyle=estilo.BOOTSTYLE_ELIMINAR).place(x=270, y=150)
         ttk.Button(self, text="Limpiar", command=self.limpiar, bootstyle=estilo.BOOTSTYLE_LIMPIAR).place(x=390, y=150)
+        ttk.Button(self, text="Buscar", bootstyle=estilo.BOOTSTYLE_BUSCAR).place(x=510, y=150)
 
         self.tabla = ttk.Treeview(
             self,
             columns=("id", "nombre", "correo", "direccion", "grupo"),
             show="headings",
-            height=10
+            height=5
         )
         self.tabla.place(x=30, y=205)
 
@@ -60,6 +61,27 @@ class FrameContactos(ttk.Frame):
         self.tabla.column("grupo", width=110, anchor="w")
 
         self.tabla.bind("<Double-1>", lambda e: self.seleccionarFila())
+
+        self.lblResultados = ttk.Label(self, text="Resultado de la búsqueda:", font=estilo.FUENTE_ETIQUETA)
+        self.lblResultados.place(x=30, y=390)
+
+        self.tablaBusqueda = ttk.Treeview(
+            self,
+            columns=("contacto", "grupo", "nota", "fecha"),
+            show="headings",
+            height=5
+        )
+        self.tablaBusqueda.place(x=30, y=415)
+
+        self.tablaBusqueda.heading("contacto", text="Contacto")
+        self.tablaBusqueda.heading("grupo", text="Grupo")
+        self.tablaBusqueda.heading("nota", text="Nota")
+        self.tablaBusqueda.heading("fecha", text="Fecha")
+
+        self.tablaBusqueda.column("contacto", width=180, anchor="w")
+        self.tablaBusqueda.column("grupo", width=120, anchor="w")
+        self.tablaBusqueda.column("nota", width=260, anchor="w")
+        self.tablaBusqueda.column("fecha", width=110, anchor="w")
 
         self.cargarGrupos()  
         self.cargarDatos()
