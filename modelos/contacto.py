@@ -46,3 +46,14 @@ class Contacto():
         valores = (idcontacto,)
         resultado = self.db.consultar(query, valores)
         return resultado[0][0]
+
+    def buscar(self, nombre, idgrupo=0):
+        query = """select c.nombre, g.nombre, ifnull(n.texto, ''), ifnull(n.fecha, '')
+                   from contactos c
+                   inner join grupos g on c.idgrupos = g.idgrupos
+                   left join notas n on c.idcontactos = n.idcontactos
+                   where c.nombre like %s
+                   and (g.idgrupos = %s or %s = 0)
+                   order by c.nombre, n.fecha"""
+        valores = ("%" + nombre + "%", idgrupo, idgrupo)
+        return self.db.consultar(query, valores)
