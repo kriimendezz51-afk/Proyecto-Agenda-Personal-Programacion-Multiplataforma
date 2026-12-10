@@ -1,3 +1,2 @@
-ttkbootsrap
-
+ttkbootstrap
 mysql-connector-python==26.10.0
